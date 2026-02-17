@@ -1,0 +1,1670 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>24 Game - IES Serranía</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        h1, h2 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .user-container {
+            background-color: #fff;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .user-container h2 {
+            margin-top: 0;
+            color: #3498db;
+        }
+        .user-form {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .user-form input {
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            width: 200px;
+        }
+        .center-logo {
+            text-align: center;
+            margin: 15px 0;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        select, button {
+            padding: 8px 12px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            background-color: white;
+            font-size: 14px;
+        }
+        button {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        .danger-btn {
+            background-color: #e74c3c;
+        }
+        .danger-btn:hover {
+            background-color: #c0392b;
+        }
+        .success-btn {
+            background-color: #27ae60;
+        }
+        .success-btn:hover {
+            background-color: #219653;
+        }
+        .warning-btn {
+            background-color: #f39c12;
+        }
+        .warning-btn:hover {
+            background-color: #d68910;
+        }
+
+        #capture-area {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        /* Mode selector */
+        .mode-selector {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+        }
+        .mode-btn {
+            padding: 12px 25px;
+            border: 3px solid #ddd;
+            border-radius: 10px;
+            background: white;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: #333;
+        }
+        .mode-btn:hover {
+            border-color: #3498db;
+        }
+        .mode-btn.active {
+            border-color: #3498db;
+            background: #3498db;
+            color: white;
+        }
+
+        /* Game info */
+        .game-info {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            color: white;
+        }
+        .info-box {
+            text-align: center;
+        }
+        .info-label {
+            font-size: 0.8em;
+            opacity: 0.9;
+        }
+        .info-value {
+            font-size: 1.8em;
+            font-weight: bold;
+        }
+        .timer-box .info-value {
+            font-family: monospace;
+        }
+
+        /* Target display */
+        .target-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .target-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .target-number {
+            font-size: 3.5em;
+            font-weight: bold;
+            color: #e74c3c;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* Numbers display */
+        .numbers-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .number-tile {
+            width: 60px;
+            height: 60px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.4em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+        .number-tile:hover:not(:disabled) {
+            transform: scale(1.1);
+        }
+        .number-tile:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .number-tile.small {
+            background: linear-gradient(145deg, #27ae60, #2ecc71);
+        }
+        .number-tile.large {
+            background: linear-gradient(145deg, #e74c3c, #c0392b);
+        }
+        .number-tile.normal {
+            background: linear-gradient(145deg, #667eea, #764ba2);
+        }
+
+        /* Operations */
+        .operations-container {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
+        .op-btn {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.5em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: linear-gradient(145deg, #2c3e50, #34495e);
+            color: white;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+        }
+        .op-btn:hover {
+            transform: scale(1.1);
+        }
+        .op-btn.paren {
+            background: linear-gradient(145deg, #8e44ad, #9b59b6);
+        }
+
+        /* Expression display */
+        .expression-container {
+            background: #f8f9fa;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            min-height: 60px;
+        }
+        .expression-display {
+            font-size: 1.5em;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            color: #2c3e50;
+            word-wrap: break-word;
+        }
+        .expression-display.placeholder {
+            color: #999;
+            font-style: italic;
+        }
+
+        /* Result display */
+        .result-container {
+            text-align: center;
+            margin: 15px 0;
+        }
+        .result-display {
+            font-size: 2em;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 10px;
+            display: inline-block;
+            min-width: 150px;
+        }
+        .result-display.correct {
+            background: #d4edda;
+            color: #155724;
+        }
+        .result-display.close {
+            background: #fff3cd;
+            color: #856404;
+        }
+        .result-display.wrong {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .result-display.neutral {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        /* Game controls */
+        .game-controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        /* Stats */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin: 20px 0;
+        }
+        .stat-box {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px;
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 0.8em;
+            color: #666;
+        }
+        .stat-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .stat-value.green { color: #27ae60; }
+        .stat-value.red { color: #e74c3c; }
+        .stat-value.blue { color: #3498db; }
+
+        /* Message */
+        .message {
+            font-size: 1.1em;
+            font-weight: bold;
+            text-align: center;
+            margin: 10px 0;
+            padding: 12px;
+            border-radius: 8px;
+            min-height: 20px;
+        }
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+        }
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        .message.warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        /* Verification history */
+        .verification-history {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-size: 0.9em;
+        }
+        .verification-history h3 {
+            margin-top: 0;
+            margin-bottom: 8px;
+            color: #3498db;
+            font-size: 1em;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        .verification-history p {
+            margin: 5px 0;
+        }
+        .verification-history .success { color: #27ae60; }
+        .verification-history .error { color: #e74c3c; }
+        .verification-history .info { color: #3498db; }
+
+        /* Legend */
+        .legend {
+            background-color: #fff;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            font-size: 0.9em;
+        }
+        .legend h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 1em;
+        }
+        .legend p {
+            margin: 8px 0;
+            line-height: 1.5;
+        }
+
+        /* Solution view */
+        .solution-view {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: white;
+            z-index: 1000;
+            padding: 20px;
+            overflow: auto;
+            display: none;
+        }
+        .solution-header {
+            text-align: left;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        .solution-header h2 {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .solution-message {
+            text-align: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .solution-message.success { color: #27ae60; }
+        .solution-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            max-width: 600px;
+            margin: 20px auto;
+        }
+        .solution-stat {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        .solution-stat-label {
+            font-size: 0.85em;
+            color: #666;
+        }
+        .solution-stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .close-solution {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .download-solution {
+            display: block;
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-size: 1em;
+            margin: 20px auto;
+        }
+        .download-solution:hover {
+            background-color: #219653;
+        }
+        .solution-verification {
+            max-width: 600px;
+            margin: 20px auto;
+        }
+        .solution-verification h3 {
+            color: #3498db;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+        .verification-item {
+            margin: 8px 0;
+            padding-left: 20px;
+            position: relative;
+        }
+        .verification-item:before {
+            content: "•";
+            position: absolute;
+            left: 5px;
+        }
+        .verification-item.success:before { color: #27ae60; }
+        .verification-item.error:before { color: #e74c3c; }
+        .verification-item.info:before { color: #3498db; }
+
+        #download-link { display: none; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .number-tile {
+                width: 50px;
+                height: 50px;
+                font-size: 1.2em;
+            }
+            .op-btn {
+                width: 42px;
+                height: 42px;
+                font-size: 1.2em;
+            }
+            .target-number {
+                font-size: 2.5em;
+            }
+            .controls {
+                flex-direction: column;
+                align-items: center;
+            }
+            select, button {
+                width: 100%;
+                max-width: 200px;
+            }
+            .mode-btn {
+                padding: 10px 15px;
+                font-size: 0.9em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>🎯 24 Game</h1>
+    
+    <!-- User section -->
+    <div class="user-container">
+        <div class="center-logo">
+            <h2>IES Serranía</h2>
+            <p>Departamento de Matemáticas - STEAM 4.0</p>
+        </div>
+        <div class="user-form">
+            <label for="username">Nombre:</label>
+            <input type="text" id="username" placeholder="Introduce tu nombre">
+            <button id="start-game" type="button">Comenzar</button>
+        </div>
+    </div>
+    
+    <div id="game-section" style="display: none;">
+        <div class="controls">
+            <select id="difficulty">
+                <option value="easy">Fácil (números 1-6)</option>
+                <option value="medium" selected>Medio (números 1-9)</option>
+                <option value="hard">Difícil (números 1-13)</option>
+            </select>
+            <button id="new-game" type="button">Nuevo Juego</button>
+        </div>
+        
+        <div id="capture-area">
+            <!-- Game info bar -->
+            <div class="game-info">
+                <div class="info-box timer-box">
+                    <div class="info-label">TIEMPO</div>
+                    <div class="info-value" id="timer">10:00</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">RONDA</div>
+                    <div class="info-value" id="round-display">1</div>
+                </div>
+                <div class="info-box">
+                    <div class="info-label">PUNTOS</div>
+                    <div class="info-value" id="score-display">0</div>
+                </div>
+            </div>
+
+            <!-- Target -->
+            <div class="target-container">
+                <div class="target-label">OBJETIVO</div>
+                <div class="target-number" id="target">24</div>
+            </div>
+
+            <!-- Numbers -->
+            <div class="numbers-container" id="numbers-container">
+                <!-- Generated by JS -->
+            </div>
+
+            <!-- Operations -->
+            <div class="operations-container">
+                <button class="op-btn" onclick="addOp('+')">+</button>
+                <button class="op-btn" onclick="addOp('−')">−</button>
+                <button class="op-btn" onclick="addOp('×')">×</button>
+                <button class="op-btn" onclick="addOp('÷')">÷</button>
+                <button class="op-btn paren" onclick="addOp('(')">(</button>
+                <button class="op-btn paren" onclick="addOp(')')">)</button>
+            </div>
+
+            <!-- Expression -->
+            <div class="expression-container">
+                <div class="expression-display placeholder" id="expression">
+                    Haz clic en números y operaciones...
+                </div>
+            </div>
+
+            <!-- Result -->
+            <div class="result-container">
+                <div class="result-display neutral" id="result" style="display: none;"></div>
+            </div>
+
+            <!-- Game controls -->
+            <div class="game-controls">
+                <button class="warning-btn" onclick="undoLast()">↩️ Deshacer</button>
+                <button class="danger-btn" onclick="clearExpression()">🗑️ Borrar</button>
+                <button class="success-btn" onclick="calculate()">= Calcular</button>
+                <button onclick="skipRound()">⏭️ Pasar</button>
+            </div>
+
+            <!-- Message -->
+            <div id="message" class="message" style="display: none;"></div>
+
+            <!-- Stats -->
+            <div class="stats-container">
+                <div class="stat-box">
+                    <div class="stat-label">Resueltos</div>
+                    <div class="stat-value green" id="solved-count">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Intentos</div>
+                    <div class="stat-value blue" id="attempts-count">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Precisión</div>
+                    <div class="stat-value" id="accuracy">--%</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Mejor racha</div>
+                    <div class="stat-value" id="best-streak">0</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Legend -->
+        <div class="legend">
+            <h3>📖 Cómo jugar al 24 Game:</h3>
+            <p><strong>Objetivo:</strong> Usa TODOS los números exactamente una vez para obtener 24.</p>
+            <p><strong>Controles:</strong> Clic en números → clic en operación → clic en número → "Calcular"</p>
+            <p><strong>Paréntesis:</strong> Usa ( ) para controlar el orden de las operaciones.</p>
+            <p><strong>Acierto:</strong> +puntos y +1 minuto de tiempo.</p>
+            <p><strong>Saltar:</strong> -5 puntos y -30 segundos (muestra la solución).</p>
+        </div>
+
+        <!-- Verification history -->
+        <div class="verification-history">
+            <h3>Historial:</h3>
+            <div id="verification-list"></div>
+        </div>
+    </div>
+
+    <!-- Solution view -->
+    <div id="solution-view" class="solution-view">
+        <button id="close-solution" type="button" class="close-solution">✕ Cerrar</button>
+        <div class="solution-header">
+            <h2>IES Serranía - 24 Game</h2>
+            <div id="solution-info"></div>
+        </div>
+        <div id="solution-message" class="solution-message"></div>
+        <div class="solution-stats" id="solution-stats"></div>
+        <div class="solution-verification">
+            <h3>Historial de la sesión:</h3>
+            <div id="solution-verification-list"></div>
+        </div>
+        <button id="download-solution" type="button" class="download-solution">📥 Descargar PNG</button>
+    </div>
+
+    <a id="download-link" download="countdown.png"></a>
+
+    <script>
+        // ========== VERIFICADOR 24 GAME ==========
+        // Verifica si 4 números pueden combinarse para dar 24
+        function canMake24(nums) {
+            return solve24(nums.map(n => n));
+        }
+
+        function solve24(numbers) {
+            if (numbers.length === 1) {
+                return Math.abs(numbers[0] - 24) < 0.0001;
+            }
+
+            // Probar todos los pares de números
+            for (let i = 0; i < numbers.length; i++) {
+                for (let j = 0; j < numbers.length; j++) {
+                    if (i === j) continue;
+
+                    // Números restantes
+                    const remaining = [];
+                    for (let k = 0; k < numbers.length; k++) {
+                        if (k !== i && k !== j) {
+                            remaining.push(numbers[k]);
+                        }
+                    }
+
+                    const a = numbers[i];
+                    const b = numbers[j];
+
+                    // Probar todas las operaciones
+                    const results = [
+                        a + b,
+                        a - b,
+                        a * b
+                    ];
+                    
+                    if (b !== 0) results.push(a / b);
+
+                    for (const result of results) {
+                        if (solve24([...remaining, result])) {
+                            return true;
+                        }
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        // Encuentra Y DEVUELVE una solución para el 24 Game
+        function find24Solution(nums) {
+            const solutions = [];
+            findSolutions(nums.map(n => ({ val: n, expr: n.toString() })), solutions);
+            return solutions.length > 0 ? solutions[0] : null;
+        }
+
+        function findSolutions(numbers, solutions, maxSolutions = 1) {
+            if (solutions.length >= maxSolutions) return;
+
+            if (numbers.length === 1) {
+                if (Math.abs(numbers[0].val - 24) < 0.0001) {
+                    solutions.push(numbers[0].expr);
+                }
+                return;
+            }
+
+            for (let i = 0; i < numbers.length; i++) {
+                for (let j = 0; j < numbers.length; j++) {
+                    if (i === j) continue;
+
+                    const remaining = [];
+                    for (let k = 0; k < numbers.length; k++) {
+                        if (k !== i && k !== j) {
+                            remaining.push(numbers[k]);
+                        }
+                    }
+
+                    const a = numbers[i];
+                    const b = numbers[j];
+
+                    // Operaciones con expresiones formateadas
+                    const operations = [
+                        { val: a.val + b.val, expr: `(${a.expr} + ${b.expr})` },
+                        { val: a.val - b.val, expr: `(${a.expr} − ${b.expr})` },
+                        { val: a.val * b.val, expr: `(${a.expr} × ${b.expr})` }
+                    ];
+
+                    if (b.val !== 0) {
+                        operations.push({ val: a.val / b.val, expr: `(${a.expr} ÷ ${b.expr})` });
+                    }
+
+                    for (const op of operations) {
+                        findSolutions([...remaining, op], solutions, maxSolutions);
+                        if (solutions.length >= maxSolutions) return;
+                    }
+                }
+            }
+        }
+
+        // Genera números válidos para 24 Game (garantiza que tienen solución)
+        function generateValid24Numbers(maxNum) {
+            let attempts = 0;
+            const maxAttempts = 200;
+
+            while (attempts < maxAttempts) {
+                attempts++;
+                const nums = [
+                    Math.floor(Math.random() * maxNum) + 1,
+                    Math.floor(Math.random() * maxNum) + 1,
+                    Math.floor(Math.random() * maxNum) + 1,
+                    Math.floor(Math.random() * maxNum) + 1
+                ];
+
+                if (canMake24(nums)) {
+                    return nums;
+                }
+            }
+
+            // Fallback: usar una combinación conocida que SÍ funciona
+            const fallbacks = [
+                [1, 2, 3, 4], // 1×2×3×4=24
+                [2, 2, 2, 3], // 2×2×2×3=24
+                [6, 6, 6, 6], // 6+6+6+6=24
+                [1, 1, 4, 6], // (1+1)×4×... no wait: 4×6×1×1=24 ó 4×6/(1×1)=24
+                [1, 2, 4, 8], // (1+2)×8=24
+                [2, 4, 4, 6], // (2+4)×4=24 ó 4×6=24×... wait, need all: (4−2+4)×4=24 ✓ or 6×4×(2/2)... no
+                [1, 3, 4, 6], // 6/(1−3/4)=24
+                [1, 5, 5, 5], // (5−1/5)×5=24
+                [3, 3, 8, 8], // 8/(3−8/3)=24
+                [8, 3, 8, 1], // 8×3×8÷8=24 ó 8×3÷(8÷8)=24
+            ];
+            
+            // Filter fallbacks based on maxNum
+            const validFallbacks = fallbacks.filter(nums => nums.every(n => n <= maxNum));
+            
+            if (validFallbacks.length > 0) {
+                return validFallbacks[Math.floor(Math.random() * validFallbacks.length)];
+            }
+            
+            return [1, 2, 3, 4]; // Ultimate fallback
+        }
+
+        // ========== GAME STATE ==========
+        let difficulty = 'medium';
+        let numbers = [];
+        let usedIndices = [];
+        let target = 24;
+        let expression = '';
+        let expressionParts = []; // For undo functionality
+        
+        let timerInterval = null;
+        let timeLeft = 600; // 10 minutos inicial
+        let totalTime = 600;
+        
+        let username = '';
+        let round = 1;
+        let score = 0;
+        let solved = 0;
+        let attempts = 0;
+        let streak = 0;
+        let bestStreak = 0;
+        let skipped = 0;
+        let gameActive = false;
+        let verificationHistory = [];
+        let sessionStartTime = null;
+
+        // Desglose de puntuación
+        let pointsFromSolving = 0;    // Puntos ganados por resolver
+        let pointsFromTime = 0;        // Bonus por tiempo restante
+        let pointsLostFromSkip = 0;    // Puntos perdidos por pasar
+        let timeAdded = 0;             // Segundos añadidos por aciertos
+        let timeLost = 0;              // Segundos perdidos por pasar
+
+        // ========== DOM REFERENCES ==========
+        const usernameInput = document.getElementById('username');
+        const startGameBtn = document.getElementById('start-game');
+        const userContainer = document.querySelector('.user-container');
+        const gameSection = document.getElementById('game-section');
+        const difficultySelect = document.getElementById('difficulty');
+        const newGameBtn = document.getElementById('new-game');
+        
+        const timerEl = document.getElementById('timer');
+        const roundDisplay = document.getElementById('round-display');
+        const scoreDisplay = document.getElementById('score-display');
+        const targetEl = document.getElementById('target');
+        const numbersContainer = document.getElementById('numbers-container');
+        const expressionEl = document.getElementById('expression');
+        const resultEl = document.getElementById('result');
+        const messageEl = document.getElementById('message');
+        
+        const solvedCountEl = document.getElementById('solved-count');
+        const attemptsCountEl = document.getElementById('attempts-count');
+        const accuracyEl = document.getElementById('accuracy');
+        const bestStreakEl = document.getElementById('best-streak');
+        const verificationList = document.getElementById('verification-list');
+        
+        const solutionView = document.getElementById('solution-view');
+        const solutionInfo = document.getElementById('solution-info');
+        const solutionMessage = document.getElementById('solution-message');
+        const solutionStats = document.getElementById('solution-stats');
+        const solutionVerificationList = document.getElementById('solution-verification-list');
+        const closeSolutionBtn = document.getElementById('close-solution');
+        const downloadSolutionBtn = document.getElementById('download-solution');
+        const downloadLink = document.getElementById('download-link');
+
+        // ========== EVENT LISTENERS ==========
+        startGameBtn.addEventListener('click', function() {
+            username = usernameInput.value.trim();
+            if (!username) {
+                alert('Por favor, introduce tu nombre para comenzar.');
+                return;
+            }
+            userContainer.style.display = 'none';
+            gameSection.style.display = 'block';
+            sessionStartTime = new Date();
+            initSession();
+        });
+
+        newGameBtn.addEventListener('click', function() {
+            newRound();
+        });
+
+        difficultySelect.addEventListener('change', function() {
+            difficulty = this.value;
+            newRound();
+        });
+
+        closeSolutionBtn.addEventListener('click', function() {
+            solutionView.style.display = 'none';
+        });
+
+        downloadSolutionBtn.addEventListener('click', downloadPng);
+
+        // ========== FUNCTIONS ==========
+        function initSession() {
+            round = 1;
+            score = 0;
+            solved = 0;
+            attempts = 0;
+            streak = 0;
+            bestStreak = 0;
+            skipped = 0;
+            
+            // Reset desglose
+            pointsFromSolving = 0;
+            pointsFromTime = 0;
+            pointsLostFromSkip = 0;
+            timeAdded = 0;
+            timeLost = 0;
+            
+            verificationHistory = [];
+            verificationList.innerHTML = '';
+            updateStats();
+            newRound();
+            addVerification('Sesión iniciada - 10 minutos en el reloj', 'info');
+        }
+
+        function newRound() {
+            // En la primera ronda, iniciar el tiempo
+            if (round === 1) {
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                }
+                setTimeLimit();
+                startTimer();
+            }
+
+            // Verificar si hay tiempo restante
+            if (timeLeft <= 0) {
+                handleTimeOut();
+                return;
+            }
+
+            // Generate numbers for 24 Game
+            generate24GameNumbers();
+            target = 24;
+
+            // Reset state for this round
+            usedIndices = [];
+            expression = '';
+            expressionParts = [];
+            gameActive = true;
+
+            // Update display
+            targetEl.textContent = target;
+            roundDisplay.textContent = round;
+            expressionEl.textContent = 'Haz clic en números y operaciones...';
+            expressionEl.classList.add('placeholder');
+            resultEl.style.display = 'none';
+            messageEl.style.display = 'none';
+
+            renderNumbers();
+        }
+
+        function generate24GameNumbers() {
+            // Difficulty affects number ranges
+            let maxNum;
+            switch (difficulty) {
+                case 'easy': maxNum = 6; break;
+                case 'medium': maxNum = 9; break;
+                case 'hard': maxNum = 13; break;
+                default: maxNum = 9;
+            }
+
+            numbers = generateValid24Numbers(maxNum);
+        }
+
+        function setTimeLimit() {
+            // Tiempo inicial: 10 minutos
+            totalTime = 600; // 10 minutos
+            timeLeft = totalTime;
+        }
+
+        function renderNumbers() {
+            numbersContainer.innerHTML = '';
+
+            numbers.forEach((num, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'number-tile normal';
+                btn.textContent = num;
+                btn.disabled = usedIndices.includes(index);
+                btn.onclick = () => addNumber(num, index);
+                numbersContainer.appendChild(btn);
+            });
+        }
+
+        function addNumber(num, index) {
+            if (!gameActive) return;
+
+            expressionParts.push({ type: 'number', value: num, index: index });
+            usedIndices.push(index);
+            updateExpressionDisplay();
+            renderNumbers();
+        }
+
+        function addOp(op) {
+            if (!gameActive) return;
+
+            expressionParts.push({ type: 'op', value: op });
+            updateExpressionDisplay();
+        }
+
+        function updateExpressionDisplay() {
+            if (expressionParts.length === 0) {
+                expressionEl.textContent = 'Haz clic en números y operaciones...';
+                expressionEl.classList.add('placeholder');
+            } else {
+                expression = expressionParts.map(p => p.value).join(' ');
+                expressionEl.textContent = expression;
+                expressionEl.classList.remove('placeholder');
+            }
+        }
+
+        function undoLast() {
+            if (expressionParts.length === 0) return;
+
+            const last = expressionParts.pop();
+            
+            if (last.type === 'number') {
+                // Remove from used indices
+                const idx = usedIndices.indexOf(last.index);
+                if (idx > -1) {
+                    usedIndices.splice(idx, 1);
+                }
+                renderNumbers();
+            }
+
+            updateExpressionDisplay();
+        }
+
+        function clearExpression() {
+            expressionParts = [];
+            usedIndices = [];
+            updateExpressionDisplay();
+            renderNumbers();
+            resultEl.style.display = 'none';
+            messageEl.style.display = 'none';
+        }
+
+        function calculate() {
+            if (!gameActive || expressionParts.length === 0) return;
+
+            attempts++;
+            attemptsCountEl.textContent = attempts;
+            updateAccuracy();
+
+            try {
+                // Build expression string
+                let evalExpr = expressionParts.map(p => {
+                    if (p.type === 'op') {
+                        switch (p.value) {
+                            case '×': return '*';
+                            case '÷': return '/';
+                            case '−': return '-';
+                            default: return p.value;
+                        }
+                    }
+                    return p.value;
+                }).join('');
+
+                const result = eval(evalExpr);
+                
+                // Check if result is valid (not NaN, not Infinity)
+                if (!isFinite(result)) {
+                    showMessage('División por cero o resultado inválido', 'error');
+                    resultEl.textContent = 'Error';
+                    resultEl.className = 'result-display wrong';
+                    resultEl.style.display = 'inline-block';
+                    return;
+                }
+
+                // Round to avoid floating point issues
+                const roundedResult = Math.round(result * 1000) / 1000;
+                
+                resultEl.textContent = `= ${roundedResult}`;
+                resultEl.style.display = 'inline-block';
+
+                // Check result
+                check24GameResult(roundedResult);
+
+            } catch (e) {
+                showMessage('Expresión inválida. Revisa los paréntesis.', 'error');
+                resultEl.textContent = 'Error';
+                resultEl.className = 'result-display wrong';
+                resultEl.style.display = 'inline-block';
+                addVerification(`Error: expresión inválida`, 'error');
+            }
+        }
+
+        function check24GameResult(result) {
+            const usedAll = usedIndices.length === numbers.length;
+
+            if (Math.abs(result - 24) < 0.001) {
+                if (usedAll) {
+                    // Perfect!
+                    handleCorrect(result);
+                } else {
+                    // Correct but didn't use all numbers
+                    showMessage(`= 24, ¡pero debes usar TODOS los números!`, 'warning');
+                    resultEl.className = 'result-display wrong';
+                    addVerification(`Ronda ${round}: ${result} = 24, pero faltan números`, 'error');
+                }
+            } else {
+                resultEl.className = 'result-display wrong';
+                showMessage(`${result} ≠ 24. Sigue intentando.`, 'error');
+            }
+        }
+
+        function handleCorrect(result) {
+            gameActive = false;
+
+            solved++;
+            streak++;
+            if (streak > bestStreak) {
+                bestStreak = streak;
+            }
+
+            // Calculate points based on difficulty
+            const diffMultiplier = difficulty === 'easy' ? 1 : (difficulty === 'medium' ? 1.5 : 2);
+            const basePoints = 10;
+            const streakBonus = Math.min(streak - 1, 5) * 2; // Bonus por racha, máx +10
+            const roundPoints = Math.floor((basePoints + streakBonus) * diffMultiplier);
+            
+            score += roundPoints;
+            pointsFromSolving += roundPoints;
+
+            // AÑADIR 1 MINUTO por acierto
+            timeLeft += 60;
+            timeAdded += 60;
+            updateTimerDisplay();
+
+            scoreDisplay.textContent = score;
+            updateStats();
+
+            resultEl.className = 'result-display correct';
+            showMessage(`🎉 ¡Correcto! +${roundPoints} pts | +1 minuto ⏱️ ${streak > 1 ? `| Racha: ${streak}` : ''}`, 'success');
+            addVerification(`Ronda ${round}: ${expression} = ${result} ✓ (+${roundPoints} pts, +60s)`, 'success');
+
+            // Pasar a siguiente ronda después de un momento
+            setTimeout(() => {
+                round++;
+                newRound();
+            }, 1500);
+        }
+
+        function skipRound() {
+            if (!gameActive) return;
+
+            gameActive = false;
+            streak = 0;
+            skipped++;
+
+            // PENALIZACIÓN: -5 puntos y -30 segundos
+            const penalty = 5;
+            score = Math.max(0, score - penalty);
+            pointsLostFromSkip += penalty;
+
+            timeLeft = Math.max(0, timeLeft - 30);
+            timeLost += 30;
+            updateTimerDisplay();
+
+            // Mostrar la solución
+            let solutionText = '';
+            const solution = find24Solution(numbers);
+            if (solution) {
+                solutionText = ` | Solución: ${solution.replace(/^\((.+)\)$/, '$1')} = 24`;
+            }
+
+            scoreDisplay.textContent = score;
+            showMessage(`⏭️ Ronda saltada: -${penalty} pts, -30s${solutionText}`, 'warning');
+            addVerification(`Ronda ${round}: Saltada (-${penalty} pts, -30s)${solutionText}`, 'error');
+
+            // Verificar si se acabó el tiempo
+            if (timeLeft <= 0) {
+                setTimeout(() => handleTimeOut(), 500);
+                return;
+            }
+
+            // Siguiente ronda
+            setTimeout(() => {
+                round++;
+                newRound();
+            }, 2000);
+        }
+
+        function startTimer() {
+            updateTimerDisplay();
+
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    handleTimeOut();
+                }
+            }, 1000);
+        }
+
+        function handleTimeOut() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+            gameActive = false;
+            streak = 0;
+            timeLeft = 0;
+            updateTimerDisplay();
+
+            // Calcular bonus final por tiempo (si quedaba algo)
+            // En este caso no queda tiempo, pero mantenemos la variable
+            
+            // Mostrar modal de Game Over
+            showGameOverModal();
+            addVerification(`GAME OVER - Tiempo agotado`, 'error');
+        }
+
+        function showGameOverModal() {
+            // Calcular estadísticas finales
+            const totalRounds = round - 1;
+            const accuracy = attempts > 0 ? Math.round((solved / attempts) * 100) : 0;
+            const finalScore = score;
+
+            // Crear modal
+            let modal = document.getElementById('timeout-modal');
+            if (!modal) {
+                modal = document.createElement('div');
+                modal.id = 'timeout-modal';
+                modal.style.cssText = `
+                    position: fixed;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: rgba(0,0,0,0.85);
+                    display: flex;
+                    justify-content: center;
+                    align-items: center;
+                    z-index: 1000;
+                `;
+                document.body.appendChild(modal);
+            }
+
+            const diffMap = { easy: 'Fácil', medium: 'Medio', hard: 'Difícil' };
+
+            modal.innerHTML = `
+                <div style="
+                    background: linear-gradient(145deg, #1a1a2e, #16213e);
+                    border-radius: 20px;
+                    padding: 35px;
+                    max-width: 95%;
+                    width: 450px;
+                    text-align: center;
+                    box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+                    border: 2px solid #e74c3c;
+                ">
+                    <h1 style="color: #e74c3c; margin: 0 0 10px 0; font-size: 2.5em;">GAME OVER</h1>
+                    <p style="color: #aaa; margin: 0 0 25px 0;">⏰ ¡Se acabó el tiempo!</p>
+                    
+                    <!-- Puntuación grande -->
+                    <div style="
+                        background: linear-gradient(145deg, #f39c12, #e67e22);
+                        border-radius: 15px;
+                        padding: 20px;
+                        margin: 20px 0;
+                    ">
+                        <p style="margin: 0; color: rgba(255,255,255,0.8); font-size: 0.9em;">PUNTUACIÓN FINAL</p>
+                        <p style="margin: 5px 0 0 0; color: white; font-size: 3em; font-weight: bold;">${finalScore}</p>
+                    </div>
+
+                    <!-- Desglose -->
+                    <div style="
+                        background: rgba(255,255,255,0.1);
+                        border-radius: 10px;
+                        padding: 15px;
+                        margin: 20px 0;
+                        text-align: left;
+                    ">
+                        <p style="color: #3498db; margin: 0 0 10px 0; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.2); padding-bottom: 8px;">📊 Desglose:</p>
+                        
+                        <div style="display: flex; justify-content: space-between; color: #2ecc71; margin: 8px 0;">
+                            <span>✓ Puntos por resolver:</span>
+                            <span>+${pointsFromSolving}</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; color: #e74c3c; margin: 8px 0;">
+                            <span>✗ Puntos perdidos (saltados):</span>
+                            <span>-${pointsLostFromSkip}</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; color: #3498db; margin: 8px 0;">
+                            <span>⏱️ Tiempo añadido:</span>
+                            <span>+${formatTime(timeAdded)}</span>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: space-between; color: #e67e22; margin: 8px 0;">
+                            <span>⏱️ Tiempo perdido:</span>
+                            <span>-${formatTime(timeLost)}</span>
+                        </div>
+                    </div>
+
+                    <!-- Estadísticas -->
+                    <div style="
+                        display: grid;
+                        grid-template-columns: repeat(3, 1fr);
+                        gap: 10px;
+                        margin: 20px 0;
+                    ">
+                        <div style="background: rgba(46,204,113,0.2); border-radius: 8px; padding: 10px;">
+                            <p style="margin: 0; color: #2ecc71; font-size: 1.5em; font-weight: bold;">${solved}</p>
+                            <p style="margin: 0; color: #aaa; font-size: 0.8em;">Resueltos</p>
+                        </div>
+                        <div style="background: rgba(231,76,60,0.2); border-radius: 8px; padding: 10px;">
+                            <p style="margin: 0; color: #e74c3c; font-size: 1.5em; font-weight: bold;">${skipped}</p>
+                            <p style="margin: 0; color: #aaa; font-size: 0.8em;">Saltados</p>
+                        </div>
+                        <div style="background: rgba(52,152,219,0.2); border-radius: 8px; padding: 10px;">
+                            <p style="margin: 0; color: #3498db; font-size: 1.5em; font-weight: bold;">${bestStreak}</p>
+                            <p style="margin: 0; color: #aaa; font-size: 0.8em;">Mejor racha</p>
+                        </div>
+                    </div>
+
+                    <!-- Info del juego -->
+                    <p style="color: #888; font-size: 0.85em; margin: 15px 0;">
+                        24 Game | ${diffMap[difficulty]} | ${totalRounds} rondas
+                    </p>
+
+                    <!-- Botón -->
+                    <button onclick="closeGameOverAndShowResults()" style="
+                        padding: 15px 40px;
+                        background: linear-gradient(145deg, #27ae60, #219653);
+                        color: white;
+                        border: none;
+                        border-radius: 10px;
+                        font-size: 1.1em;
+                        font-weight: bold;
+                        cursor: pointer;
+                        box-shadow: 0 5px 15px rgba(39,174,96,0.4);
+                        margin-top: 10px;
+                        width: 100%;
+                    ">📥 Ver resultados y descargar</button>
+                </div>
+            `;
+
+            modal.style.display = 'flex';
+        }
+
+        function closeGameOverAndShowResults() {
+            const modal = document.getElementById('timeout-modal');
+            if (modal) {
+                modal.style.display = 'none';
+            }
+            showSolutionView();
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeft / 60);
+            const secs = timeLeft % 60;
+            timerEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+
+            // Change color when low
+            if (timeLeft <= 10) {
+                timerEl.style.color = '#e74c3c';
+            } else {
+                timerEl.style.color = '';
+            }
+        }
+
+        function formatTime(seconds) {
+            const mins = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${mins}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        function updateStats() {
+            solvedCountEl.textContent = solved;
+            attemptsCountEl.textContent = attempts;
+            bestStreakEl.textContent = bestStreak;
+            updateAccuracy();
+        }
+
+        function updateAccuracy() {
+            const total = solved + skipped;
+            if (total === 0) {
+                accuracyEl.textContent = '--%';
+            } else {
+                const acc = Math.round((solved / total) * 100);
+                accuracyEl.textContent = `${acc}%`;
+            }
+        }
+
+        function showMessage(text, type) {
+            messageEl.textContent = text;
+            messageEl.className = `message ${type}`;
+            messageEl.style.display = 'block';
+        }
+
+        function addVerification(message, status) {
+            const now = new Date();
+            const elapsed = sessionStartTime ? Math.floor((now - sessionStartTime) / 1000) : 0;
+            const timeStr = formatTime(elapsed);
+
+            verificationHistory.push({
+                time: timeStr,
+                message: message,
+                status: status
+            });
+
+            const p = document.createElement('p');
+            p.className = status;
+            p.textContent = `[${timeStr}] ${message}`;
+            verificationList.appendChild(p);
+            verificationList.scrollTop = verificationList.scrollHeight;
+        }
+
+        function showSolutionView() {
+            const elapsed = sessionStartTime ? Math.floor((new Date() - sessionStartTime) / 1000) : 0;
+            const diffMap = { easy: 'Fácil', medium: 'Medio', hard: 'Difícil' };
+            const totalRounds = round - 1;
+
+            solutionInfo.innerHTML = `
+                <p><strong>Estudiante:</strong> ${username}</p>
+                <p><strong>Fecha:</strong> ${new Date().toLocaleDateString()}</p>
+                <p><strong>Juego:</strong> 24 Game</p>
+                <p><strong>Dificultad:</strong> ${diffMap[difficulty]}</p>
+                <p><strong>Duración sesión:</strong> ${formatTime(elapsed)}</p>
+            `;
+
+            solutionMessage.textContent = `🎮 GAME OVER - Puntuación: ${score} puntos`;
+            solutionMessage.className = 'solution-message success';
+
+            // Stats con desglose
+            solutionStats.innerHTML = `
+                <div class="solution-stat">
+                    <div class="solution-stat-value" style="color: #f39c12; font-size: 2.2em;">${score}</div>
+                    <div class="solution-stat-label">Puntuación Final</div>
+                </div>
+                <div class="solution-stat">
+                    <div class="solution-stat-value" style="color: #27ae60;">${solved}</div>
+                    <div class="solution-stat-label">Resueltos (+${pointsFromSolving} pts)</div>
+                </div>
+                <div class="solution-stat">
+                    <div class="solution-stat-value" style="color: #e74c3c;">${skipped}</div>
+                    <div class="solution-stat-label">Saltados (-${pointsLostFromSkip} pts)</div>
+                </div>
+                <div class="solution-stat">
+                    <div class="solution-stat-value" style="color: #3498db;">${bestStreak}</div>
+                    <div class="solution-stat-label">Mejor racha</div>
+                </div>
+                <div class="solution-stat">
+                    <div class="solution-stat-value" style="color: #2ecc71;">+${formatTime(timeAdded)}</div>
+                    <div class="solution-stat-label">Tiempo ganado</div>
+                </div>
+                <div class="solution-stat">
+                    <div class="solution-stat-value" style="color: #e67e22;">-${formatTime(timeLost)}</div>
+                    <div class="solution-stat-label">Tiempo perdido</div>
+                </div>
+            `;
+
+            // Verification list
+            solutionVerificationList.innerHTML = '';
+            verificationHistory.forEach(entry => {
+                const div = document.createElement('div');
+                div.className = `verification-item ${entry.status}`;
+                div.textContent = `[${entry.time}] ${entry.message}`;
+                solutionVerificationList.appendChild(div);
+            });
+
+            solutionView.style.display = 'block';
+        }
+
+        function downloadPng() {
+            const elapsed = sessionStartTime ? Math.floor((new Date() - sessionStartTime) / 1000) : 0;
+            const diffMap = { easy: 'Fácil', medium: 'Medio', hard: 'Difícil' };
+            const totalRounds = round - 1;
+
+            const canvas = document.createElement('canvas');
+            const width = 700;
+            const height = 750;
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+
+            // Polyfill roundRect
+            if (!ctx.roundRect) {
+                ctx.roundRect = function(x, y, w, h, r) {
+                    ctx.beginPath();
+                    ctx.moveTo(x + r, y);
+                    ctx.lineTo(x + w - r, y);
+                    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                    ctx.lineTo(x + w, y + h - r);
+                    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                    ctx.lineTo(x + r, y + h);
+                    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                    ctx.lineTo(x, y + r);
+                    ctx.quadraticCurveTo(x, y, x + r, y);
+                    ctx.closePath();
+                };
+            }
+
+            // Background gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, height);
+            gradient.addColorStop(0, '#1a1a2e');
+            gradient.addColorStop(1, '#16213e');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, width, height);
+
+            // Border
+            ctx.strokeStyle = '#f39c12';
+            ctx.lineWidth = 4;
+            ctx.strokeRect(10, 10, width - 20, height - 20);
+
+            // Title
+            ctx.font = 'bold 28px Arial';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.fillText('IES Serranía - STEAM 4.0', width / 2, 50);
+
+            ctx.font = 'bold 22px Arial';
+            ctx.fillStyle = '#3498db';
+            ctx.fillText('24 Game', width / 2, 85);
+
+            // Info
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#aaaaaa';
+            let y = 120;
+            ctx.fillText(`Estudiante: ${username}`, 50, y); y += 22;
+            ctx.fillText(`Fecha: ${new Date().toLocaleDateString()}`, 50, y); y += 22;
+            ctx.fillText(`Dificultad: ${diffMap[difficulty]}`, 50, y); y += 22;
+            ctx.fillText(`Duración: ${formatTime(elapsed)}`, 50, y); y += 40;
+
+            // PUNTUACIÓN GRANDE
+            ctx.fillStyle = '#f39c12';
+            ctx.font = 'bold 18px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('PUNTUACIÓN FINAL', width / 2, y);
+            y += 15;
+
+            ctx.font = 'bold 72px Arial';
+            ctx.fillText(score.toString(), width / 2, y + 60);
+            y += 100;
+
+            // Desglose
+            ctx.font = 'bold 16px Arial';
+            ctx.fillStyle = '#3498db';
+            ctx.textAlign = 'left';
+            ctx.fillText('DESGLOSE:', 50, y);
+            y += 30;
+
+            ctx.font = '15px Arial';
+            
+            // Puntos por resolver
+            ctx.fillStyle = '#2ecc71';
+            ctx.fillText('+ Puntos por resolver:', 60, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(`+${pointsFromSolving}`, width - 60, y);
+            y += 25;
+
+            // Puntos perdidos
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#e74c3c';
+            ctx.fillText('- Puntos perdidos (saltados):', 60, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(`-${pointsLostFromSkip}`, width - 60, y);
+            y += 25;
+
+            // Tiempo añadido
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#2ecc71';
+            ctx.fillText('+ Tiempo añadido:', 60, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(`+${formatTime(timeAdded)}`, width - 60, y);
+            y += 25;
+
+            // Tiempo perdido
+            ctx.textAlign = 'left';
+            ctx.fillStyle = '#e67e22';
+            ctx.fillText('- Tiempo perdido:', 60, y);
+            ctx.textAlign = 'right';
+            ctx.fillText(`-${formatTime(timeLost)}`, width - 60, y);
+            y += 40;
+
+            // Estadísticas en boxes
+            const boxWidth = 100;
+            const boxHeight = 70;
+            const startX = (width - 4 * boxWidth - 45) / 2;
+            const stats = [
+                { label: 'Resueltos', value: solved, color: '#2ecc71' },
+                { label: 'Saltados', value: skipped, color: '#e74c3c' },
+                { label: 'Mejor racha', value: bestStreak, color: '#3498db' },
+                { label: 'Rondas', value: totalRounds, color: '#9b59b6' }
+            ];
+
+            stats.forEach((stat, i) => {
+                const x = startX + i * (boxWidth + 15);
+                
+                ctx.fillStyle = 'rgba(255,255,255,0.1)';
+                ctx.roundRect(x, y, boxWidth, boxHeight, 8);
+                ctx.fill();
+
+                ctx.fillStyle = stat.color;
+                ctx.font = 'bold 28px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(stat.value.toString(), x + boxWidth / 2, y + 35);
+
+                ctx.fillStyle = '#888888';
+                ctx.font = '11px Arial';
+                ctx.fillText(stat.label, x + boxWidth / 2, y + 55);
+            });
+
+            y += boxHeight + 30;
+
+            // Historial (últimos 8)
+            ctx.font = 'bold 14px Arial';
+            ctx.fillStyle = '#3498db';
+            ctx.textAlign = 'left';
+            ctx.fillText('HISTORIAL:', 50, y);
+            y += 20;
+
+            ctx.font = '11px Arial';
+            const maxItems = Math.min(verificationHistory.length, 8);
+            const startIdx = Math.max(0, verificationHistory.length - maxItems);
+            
+            for (let i = startIdx; i < verificationHistory.length; i++) {
+                const entry = verificationHistory[i];
+                ctx.fillStyle = entry.status === 'success' ? '#2ecc71' : (entry.status === 'error' ? '#e74c3c' : '#3498db');
+                
+                const text = `[${entry.time}] ${entry.message}`;
+                const truncated = text.length > 70 ? text.substring(0, 67) + '...' : text;
+                ctx.fillText(truncated, 60, y);
+                y += 16;
+            }
+
+            // Footer
+            ctx.fillStyle = '#666666';
+            ctx.font = '10px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('Departamento de Matemáticas - IES Serranía', width / 2, height - 25);
+
+            // Download
+            try {
+                const dataUrl = canvas.toDataURL('image/png');
+                downloadLink.href = dataUrl;
+                downloadLink.download = `24Game_${username}_${score}pts_${new Date().toISOString().slice(0, 10)}.png`;
+                downloadLink.click();
+            } catch (e) {
+                console.error('Error generating PNG:', e);
+                alert('Error al generar la imagen');
+            }
+        }
+    </script>
+</body>
+</html>
